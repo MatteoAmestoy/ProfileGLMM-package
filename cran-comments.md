@@ -1,11 +1,5 @@
 ## Update summary
-This is a package update following an Rjuournal review. Significant updates include:
-
+This is a package update following an error found during checks on CRAN.
 * **Correction bugs**: 
-- Summary now working for pglmm_fit objects
-- postprocessing when cooc=True works
-* **Other**: Changed preprocess function description
-* **New**:
-- postprocessing functions: thinning and combining multiple mcmc chains
-- vignette example for MCMC chains handling and convergence diagnostic
-- vignette on parameters initialisation
+- Custom multivariate normal sampler could return empty matrices in edge cases.
+
