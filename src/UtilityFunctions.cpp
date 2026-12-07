@@ -31,14 +31,26 @@ arma::mat mvrnormArma(int n, arma::vec mu, arma::mat sigma) {
   bool success = false;
   int breakChol = 0;
   arma::mat R;
+  double scale = std::max(arma::mean(sigma.diag()), 1.0);
+  double jitter = 1e-8 * scale;
+
   while(success == false and breakChol < 10) {
     success = arma::chol(R, sigma);
     if(success == false) {
       Rcout << "Chol failed adding identity" << "\n";
       breakChol += 1;
-      sigma += arma::eye(sigma.n_rows, sigma.n_rows) * 1e-6;
+      sigma += arma::eye(sigma.n_rows, sigma.n_rows) * jitter;
+      jitter *= 10.0;
     }
   }
+  if (success == false) {
+    arma::vec eigval;
+    arma::mat eigvec;
+    arma::eig_sym(eigval, eigvec, sigma);
+    eigval = arma::clamp(eigval, 0.0, arma::datum::inf);
+    return Y * (eigvec * arma::diagmat(arma::sqrt(eigval))).t()+arma::repmat(mu, 1, n).t();
+  }
+
   return arma::repmat(mu, 1, n).t() + Y * R;
 }
 
