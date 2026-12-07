@@ -1,3 +1,6 @@
+# ProfileGLMM 1.2.1
+* Bug correction: Custom multivariate normal sampler could return empty matrices in edge cases.
+
 # ProfileGLMM 1.2.0
 
 
