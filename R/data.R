@@ -102,3 +102,18 @@
 #' @source Generated synthetically by the package authors.
 #' @keywords datasets
 "examp"
+
+
+
+# --- Documentation for the presaved outputs for the intro vignette  ---
+
+#' @title post_Obj save to reduce time
+#'
+#' @description
+#' Output of the profileGLMM_postprocess() function
+#'
+#'
+#' @format Output of the profileGLMM_postprocess() function.
+#' @source Generated synthetically by the package authors.
+#' @keywords datasets
+"post_Obj"

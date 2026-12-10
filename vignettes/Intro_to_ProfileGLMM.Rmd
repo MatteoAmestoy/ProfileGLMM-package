@@ -13,7 +13,9 @@ knitr::opts_chunk$set(
   comment = "#>"
 )
 ```
-
+```{r, include = FALSE}
+set.seed(1)
+```
 # Introduction
 In this document we present a simple workflow using the [ProfileGLMM](https://CRAN.R-project.org/package=ProfileGLMM) pacakge applied to an Exposure inspired dataset.
 
@@ -32,7 +34,7 @@ This dataset comprises 1500 individuals each observed at three different dates (
 
 The first step to perform profile regression is to preprocess the data: 
 
-```{r}
+```{r preprocess}
 covList = {}
 covList$FE = c('X')
 
@@ -65,7 +67,7 @@ Note that the **profileGLMM_preprocess** function initialises the parameters of 
 
 Once the model is set up the we can sample parameters from the posterior: 
 
-```{r}
+```{r gibbs}
 MCMC_Obj = profileGLMM_Gibbs(model = dataProfile,
                              nIt = 1000,
                              nBurnIn = 200)
@@ -73,7 +75,7 @@ MCMC_Obj = profileGLMM_Gibbs(model = dataProfile,
 
 **MCMC_Obj** returns all the *nIt - nBurnIn = 800* MCMC samples. To verify the convergence of the MCMC chain it is a good practice to plot the traces of population constant parameters such as $\zeta$ or $\beta$:
 
-```{r}
+```{r chainplot}
 par(mfrow = c(1,2), col.sub="blue", cex.sub=2)
 plot(MCMC_Obj$zeta,type = "l",ylab = 'zeta',xlab = 'samples')
 plot(MCMC_Obj$beta[1,],type = "l",ylab = 'beta_1',xlab = 'samples')
@@ -83,22 +85,25 @@ In real data settings we recomment using higher numbers and multiple chains. Mor
 These raw samples are then passed to the **profileGLMM_postProcess** function that estimates the population level parameters and their uncertainty as well as the characteristics of the representative clustering. 
 
 
-```{r}
+```{r postprocess, eval = FALSE}
 post_Obj = profileGLMM_postProcess(MCMC_Obj)
 #Fixed effects estimates
 summary(post_Obj)
 ```
-
+```{r postREadPiece, echo = FALSE, eval=TRUE}
+data(post_Obj)
+summary(post_Obj)
+```
 One can also plot a representation of the representative clustering in the exposure space:
 
-```{r}
+```{r plotcluster}
 plot(post_Obj,color = hcl.colors(9, palette = "Set 2"))
 ```
 
 
 One can also predict cluster memberships of new points in a pre-processed format. Here we predict cluster membership on the training data and and, given that we have access to the true labels, we compare the resulting classification with the true one:
 
-```{r}
+```{r prediction}
 pred = predict(post_Obj,dataProfile$d) 
 table(pred$classPred,exposure_data$theta0$Lat)
 ```
